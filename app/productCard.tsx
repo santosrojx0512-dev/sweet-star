@@ -30,7 +30,7 @@ export function ProductCard({ labial }: Props) {
                    Comprar 💲
                 </button>
                  <button
-                    className="rounded-lg bg-pink-600 px-4 py-2 text-sm font-bold text-white"
+                    className="rounded-lg bg-pink-400 px-4 py-2 text-sm font-bold text-white"
                 >
                  Agregar al carrito 🛒
                 </button>
