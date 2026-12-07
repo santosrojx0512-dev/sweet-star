@@ -1,54 +1,39 @@
 "use client"
 
-import { Product } from "@/app/api/products/data";
-import { saveProduct, updateProduct } from "@/services/products-service";
+import { saveLabial } from "@/services/products-service";
 
 import { Button, FieldError, Form, Input, Label, TextField } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import { SyntheticEvent } from "react";
 
-interface Props {
-    product: Product;
-}
-export function ProductForm({ product }: Props) {
+export function ProductForm() {
     const router = useRouter();
-
-    // si el producto ya tiene id (mayor a 0), estamos editando
-    const editando = product.id > 0;
 
     function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
         e.preventDefault();
 
         // leemos lo que se escribió en el formulario
         const formData = new FormData(e.currentTarget);
-        const productData = Object.fromEntries(formData);
+        const datos = Object.fromEntries(formData);
 
-        // armamos el producto con los números como números
-        const datos = {
-            name: String(productData.name),
-            description: String(productData.description),
-            brand: String(productData.brand),
-            cover: String(productData.cover),
-            images: [String(productData.cover)],
-            price: Number(productData.price),
-            stock: Number(productData.stock),
-            rating: Number(productData.rating),
-            currency: "MXN",
+        // armamos el labial con el precio como número
+        const labial = {
+            nombre: String(datos.nombre),
+            precio: Number(datos.precio),
+            tono: String(datos.tono),
+            acabado: String(datos.acabado),
+            descripcion: String(datos.descripcion),
+            imagen_url: String(datos.imagen_url),
         };
 
-        // si tiene id se edita, si no se agrega
-        const request = editando
-            ? updateProduct(product.id, datos)
-            : saveProduct(datos);
-
-        request
+        saveLabial(labial)
             .then(() => {
-                alert("Producto guardado");
-                // regresamos a la lista
-                router.push("/dashboard/products");
+                alert("Labial guardado");
+                // regresamos a la vista pública
+                router.push("/");
             })
             .catch((error) => {
-                alert(`Error al guardar el producto: ${error.message}`);
+                alert(`Error al guardar el labial: ${error.message}`);
             });
     }
 
@@ -56,51 +41,73 @@ export function ProductForm({ product }: Props) {
         <Form className="flex w-96 flex-col gap-4 p-8" onSubmit={handleSubmit}>
             <TextField
                 isRequired
-                name="name"
+                name="nombre"
                 type="text"
-                defaultValue={product.name}
                 validate={(value) =>
                     value.length < 3 ? "El nombre debe tener al menos 3 letras" : null
                 }
             >
-                <Label>Nombre</Label>
-                <Input placeholder="Computadora HP" />
+                <Label>Nombre del labial</Label>
+                <Input placeholder="Rosa Pastel" />
                 <FieldError />
             </TextField>
 
             <TextField
                 isRequired
-                name="description"
+                name="precio"
+                inputMode="decimal"
+                validate={(value) =>
+                    isNaN(Number(value)) || Number(value) <= 0 ? "Ingresa un precio mayor a 0" : null
+                }
+            >
+                <Label>Precio</Label>
+                <Input placeholder="150" />
+                <FieldError />
+            </TextField>
+
+            <TextField
+                isRequired
+                name="tono"
                 type="text"
-                defaultValue={product.description}
+                validate={(value) =>
+                    value.length < 3 ? "El tono debe tener al menos 3 letras" : null
+                }
+            >
+                <Label>Tono o color</Label>
+                <Input placeholder="Rosa" />
+                <FieldError />
+            </TextField>
+
+            <TextField
+                isRequired
+                name="acabado"
+                type="text"
+                validate={(value) =>
+                    value.length < 3 ? "El acabado debe tener al menos 3 letras" : null
+                }
+            >
+                <Label>Acabado (mate, brillante, cremoso)</Label>
+                <Input placeholder="Mate" />
+                <FieldError />
+            </TextField>
+
+            <TextField
+                isRequired
+                name="descripcion"
+                type="text"
                 validate={(value) =>
                     value.length < 8 ? "La descripción debe tener al menos 8 letras" : null
                 }
             >
                 <Label>Descripción</Label>
-                <Input placeholder="Computadora portátil" />
+                <Input placeholder="Labial suave de larga duración" />
                 <FieldError />
             </TextField>
 
             <TextField
                 isRequired
-                name="brand"
-                type="text"
-                defaultValue={product.brand}
-                validate={(value) =>
-                    value.length < 2 ? "La marca debe tener al menos 2 letras" : null
-                }
-            >
-                <Label>Marca</Label>
-                <Input placeholder="HP" />
-                <FieldError />
-            </TextField>
-
-            <TextField
-                isRequired
-                name="cover"
+                name="imagen_url"
                 type="url"
-                defaultValue={product.cover}
                 validate={(value) =>
                     !/^https?:\/\/.+/.test(value) ? "Ingresa una URL válida (http o https)" : null
                 }
@@ -110,54 +117,8 @@ export function ProductForm({ product }: Props) {
                 <FieldError />
             </TextField>
 
-            <TextField
-                isRequired
-                name="price"
-                inputMode="decimal"
-                defaultValue={product.price ? product.price.toString() : ""}
-                validate={(value) =>
-                    isNaN(Number(value)) || Number(value) <= 0 ? "Ingresa un precio mayor a 0" : null
-                }
-            >
-                <Label>Precio</Label>
-                <Input placeholder="12000" />
-                <FieldError />
-            </TextField>
-
-            <TextField
-                isRequired
-                name="stock"
-                inputMode="numeric"
-                defaultValue={product.stock ? product.stock.toString() : ""}
-                validate={(value) =>
-                    isNaN(Number(value)) || Number(value) < 0 ? "Ingresa un stock válido" : null
-                }
-            >
-                <Label>Stock</Label>
-                <Input placeholder="10" />
-                <FieldError />
-            </TextField>
-
-            <TextField
-                isRequired
-                name="rating"
-                inputMode="decimal"
-                defaultValue={product.rating ? product.rating.toString() : ""}
-                validate={(value) =>
-                    isNaN(Number(value)) || Number(value) < 0 || Number(value) > 5
-                        ? "El rating debe estar entre 0 y 5"
-                        : null
-                }
-            >
-                <Label>Rating</Label>
-                <Input placeholder="4.5" />
-                <FieldError />
-            </TextField>
-
             <div className="flex gap-2">
-                <Button type="submit">
-                    {editando ? "Guardar cambios" : "Agregar"}
-                </Button>
+                <Button type="submit">Agregar labial</Button>
                 <Button type="reset" variant="secondary">
                     Cancelar
                 </Button>
