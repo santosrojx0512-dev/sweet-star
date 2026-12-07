@@ -7,7 +7,7 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col items-center gap-6 p-4">
-      <h1 className="text-3xl font-bold text-pink-600">⭐ Sweet Star 💄</h1>
+      <h1 className="text-3xl font-bold text-pink-600">⭐ Sweet Star 💖 </h1>
       <p className="text-gray-500">Labiales para brillar todos los días</p>
 
       <div className="flex flex-wrap gap-4 justify-center">

@@ -1,23 +1,28 @@
 "use client"
 
-import { saveLabial } from "@/services/products-service";
+import { Labial, saveLabial, updateLabial } from "@/services/products-service";
 
 import { Button, FieldError, Form, Input, Label, TextField } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import { SyntheticEvent } from "react";
 
-export function ProductForm() {
+interface Props {
+    labial?: Labial;
+}
+
+export function ProductForm({ labial }: Props) {
     const router = useRouter();
+
+    // si recibe un labial, estamos editando
+    const editando = labial !== undefined;
 
     function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
         e.preventDefault();
 
-        // leemos lo que se escribió en el formulario
         const formData = new FormData(e.currentTarget);
         const datos = Object.fromEntries(formData);
 
-        // armamos el labial con el precio como número
-        const labial = {
+        const nuevo = {
             nombre: String(datos.nombre),
             precio: Number(datos.precio),
             tono: String(datos.tono),
@@ -26,14 +31,19 @@ export function ProductForm() {
             imagen_url: String(datos.imagen_url),
         };
 
-        saveLabial(labial)
+        // si está editando se actualiza, si no se agrega
+        const request = editando
+            ? updateLabial(labial.id, nuevo)
+            : saveLabial(nuevo);
+
+        request
             .then(() => {
-                alert("Labial guardado");
-                // regresamos a la vista pública
+                alert(editando ? "Labial actualizado" : "Labial guardado");
                 router.push("/");
+                router.refresh();
             })
             .catch((error) => {
-                alert(`Error al guardar el labial: ${error.message}`);
+                alert(`Error: ${error.message}`);
             });
     }
 
@@ -43,6 +53,7 @@ export function ProductForm() {
                 isRequired
                 name="nombre"
                 type="text"
+                defaultValue={labial?.nombre ?? ""}
                 validate={(value) =>
                     value.length < 3 ? "El nombre debe tener al menos 3 letras" : null
                 }
@@ -56,6 +67,7 @@ export function ProductForm() {
                 isRequired
                 name="precio"
                 inputMode="decimal"
+                defaultValue={labial ? String(labial.precio) : ""}
                 validate={(value) =>
                     isNaN(Number(value)) || Number(value) <= 0 ? "Ingresa un precio mayor a 0" : null
                 }
@@ -69,6 +81,7 @@ export function ProductForm() {
                 isRequired
                 name="tono"
                 type="text"
+                defaultValue={labial?.tono ?? ""}
                 validate={(value) =>
                     value.length < 3 ? "El tono debe tener al menos 3 letras" : null
                 }
@@ -82,6 +95,7 @@ export function ProductForm() {
                 isRequired
                 name="acabado"
                 type="text"
+                defaultValue={labial?.acabado ?? ""}
                 validate={(value) =>
                     value.length < 3 ? "El acabado debe tener al menos 3 letras" : null
                 }
@@ -95,6 +109,7 @@ export function ProductForm() {
                 isRequired
                 name="descripcion"
                 type="text"
+                defaultValue={labial?.descripcion ?? ""}
                 validate={(value) =>
                     value.length < 8 ? "La descripción debe tener al menos 8 letras" : null
                 }
@@ -108,6 +123,7 @@ export function ProductForm() {
                 isRequired
                 name="imagen_url"
                 type="url"
+                defaultValue={labial?.imagen_url ?? ""}
                 validate={(value) =>
                     !/^https?:\/\/.+/.test(value) ? "Ingresa una URL válida (http o https)" : null
                 }
@@ -118,7 +134,9 @@ export function ProductForm() {
             </TextField>
 
             <div className="flex gap-2">
-                <Button type="submit">Agregar labial</Button>
+                <Button type="submit">
+                    {editando ? "Guardar cambios" : "Agregar labial"}
+                </Button>
                 <Button type="reset" variant="secondary">
                     Cancelar
                 </Button>

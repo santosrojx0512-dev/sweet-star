@@ -1,4 +1,5 @@
 import { Card } from "@heroui/react";
+import Link from "next/link";
 import { Labial } from "@/services/products-service";
 
 interface Props {
@@ -21,8 +22,18 @@ export function ProductCard({ labial }: Props) {
                     🎨 {labial.tono} · {labial.acabado}
                 </Card.Description>
             </Card.Header>
-            <Card.Footer>
+            <Card.Footer className="flex flex-col items-start gap-2">
                 <span className="text-xs">{labial.descripcion}</span>
+                <button
+                    className="rounded-lg bg-pink-600 px-4 py-2 text-sm font-bold text-white"
+                >
+                   Comprar 💲
+                </button>
+                 <button
+                    className="rounded-lg bg-pink-600 px-4 py-2 text-sm font-bold text-white"
+                >
+                 Agregar al carrito 🛒
+                </button>
             </Card.Footer>
         </Card>
     );

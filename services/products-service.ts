@@ -61,3 +61,22 @@ export async function saveLabial(labial: Omit<Labial, "id" | "created_at">): Pro
 
     return data as Labial;
 }
+
+// Actualizar un labial que ya existe
+export async function updateLabial(
+    id: number,
+    labial: Omit<Labial, "id" | "created_at">
+): Promise<Labial> {
+    const { data, error } = await supabase
+        .from("labiales")
+        .update(labial)
+        .eq("id", id)
+        .select()
+        .single();
+
+    if (error) {
+        throw new Error(`Error al actualizar el labial: ${error.message}`);
+    }
+
+    return data as Labial;
+}
