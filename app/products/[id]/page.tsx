@@ -1,28 +1,45 @@
-import { products } from "@/app/api/products/data";
-import { ProductForm } from "@/app/dashboard/products/components/productForm";
-
-import { getProductByid } from "@/services/products-service";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getLabialById } from "@/services/products-service";
 
-export default async function EditProductPage({
+export default async function DetalleLabial({
     params,
 }: {
     params: Promise<{ id: string }>;
 }) {
-    // El id viene de la URL: /dashboard/products/5/edit -> id = "5"
     const { id } = await params;
 
-    try {
-        const product = await getProductByid(Number(id));
+    const labial = await getLabialById(Number(id)).catch(() => null);
 
-        return (
-            <main>
-                <h2>Editar producto</h2>
-                <ProductForm product={product} />
-            </main>
-        );
-    } catch {
-        // Si el producto no existe, muestra la página 404
+    if (!labial) {
         notFound();
     }
+
+    return (
+        <main className="p-8">
+            <Link
+                href="/"
+                className="rounded-lg bg-pink-600 px-4 py-2 font-bold text-white"
+            >
+                Volver
+            </Link>
+
+            <div className="mt-6 flex flex-col gap-8 rounded-2xl bg-zinc-900 p-8 md:flex-row">
+                <img
+                    alt={labial.nombre}
+                    className="w-full rounded-2xl object-cover md:w-1/2"
+                    src={labial.imagen_url ?? ""}
+                />
+                <div className="flex flex-col gap-3">
+                    <h1 className="text-4xl font-bold">{labial.nombre}</h1>
+                    <p className="text-2xl font-bold text-green-500">
+                        ${labial.precio} MXN
+                    </p>
+                    <p>🎨 Tono: {labial.tono}</p>
+                    <p>✨ Acabado: {labial.acabado}</p>
+                    <p className="text-gray-300">{labial.descripcion}</p>
+                </div>
+            </div>
+        </main>
+    );
 }

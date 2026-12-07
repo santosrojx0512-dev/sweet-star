@@ -7,13 +7,10 @@ export default async function EditarLabial({
 }: {
     params: Promise<{ id: string }>;
 }) {
-    // el id viene de la URL: /dashboard/products/5/edit -> id = "5"
     const { id } = await params;
 
-    // buscamos el labial con ese id
     const labial = await getLabialById(Number(id)).catch(() => null);
 
-    // si no existe, mostramos la página 404
     if (!labial) {
         notFound();
     }
